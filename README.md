@@ -47,6 +47,9 @@ More games: https://salvationbacon.github.io/
 ## Music
 Every zone has its own playlist (3 or 4 tracks, plus a title theme), composed in the browser as it plays: each track keeps its main tune but the rest changes on every play. ☰ menu → Settings shows what's playing, with NEXT to skip.
 
+## Christmas
+From 1 December to 6 January the game gets snow, frosty ground, snow on the buildings, Christmas lights and a Santa hat on the logo, and chiptune carols (Jingle Bells, Deck the Halls, We Wish You a Merry Christmas, Silent Night) join every playlist, arranged to suit each zone. ☰ menu → Settings → FESTIVE: AUTO, ON (all year) or OFF.
+
 ## Stardust
 Each Big Bang earns Stardust for permanent upgrades: levelled boosts (yield, speed, power, labs, belts, inserters, hazards), starting kits, carrying cargo between zones, skipping research (Echoes) and Stardust-only buildings (Quantum Extractor, Quantum Storage). Every Big Bang also starts a harder universe: the next Singularity needs 25% more components and pays 25% more Stardust.
 
@@ -75,4 +78,4 @@ After your first Big Bang, SANDBOX on the title screen opens a creative mode: pi
 ☰ menu → Settings (or SETTINGS on the title screen), shared by every save on the device: sound effects, music and volume, FPS (30/60), resolution (100% down to 10%) and a one-tap 🔋 Battery Saver (30 FPS + 50%). The factory runs at the same speed whatever you pick.
 
 ## Version
-v2.0.50: all five zones: Ironfield · The Scar · The Deep · The Bloom · The Singularity, plus the Big Bang and Stardust prestige
+v2.0.51: all five zones: Ironfield · The Scar · The Deep · The Bloom · The Singularity, plus the Big Bang and Stardust prestige

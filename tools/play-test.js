@@ -1026,6 +1026,29 @@ const r=await p.evaluate(async()=>{
     openSettings(); const inGame=document.getElementById('mBody').innerText; closeModal();
     Object.assign(PREFS,keep); savePrefs();
     ok('sound_is_device_wide',set&&kept&&moved&&once&&/SFX/.test(inGame)&&/RESTART ZONE/.test(inGame),{set,kept,moved,once,ui:/SFX/.test(inGame)}); }
+  // ── festive season: on from 1 December to 6 January (or always / never), snow and frost, carols in every playlist
+  { const f0=PREFS.festive;
+    const D=(y,m,d)=>new Date(y,m,d,12);
+    const dates=inFestiveSeason(D(2026,11,1))&&inFestiveSeason(D(2026,11,31))&&inFestiveSeason(D(2027,0,6))&&!inFestiveSeason(D(2027,0,7))&&!inFestiveSeason(D(2026,10,30));
+    setFestive('off'); const off=!FESTIVE&&!document.body.classList.contains('festive')&&!musicPlaylist(1).some(t=>t.carol)&&groundSpr(1,0,3)===groundSpr(1,0,-1);
+    setFestive('on'); const on=FESTIVE&&document.body.classList.contains('festive')&&[1,2,3,4,5,'title'].every(k=>musicPlaylist(k).filter(t=>t.carol).length===XMAS_TRACKS.length)
+      &&groundSpr(1,0,3)!==groundSpr(1,0,-1)&&groundSpr(3,0,3)===groundSpr(3,0,-1);
+    let drew=true; try{draw();}catch(e){drew=String(e);}
+    // the written melodies fill their bars exactly, compile in every zone's style, and play the same notes every time
+    const bad=[];
+    for(const tr of XMAS_TRACKS){ const steps=(tr.meter||4)*4;
+      for(const[n,pt]of Object.entries(tr.parts)){const tot=xmasMel(pt.mel).reduce((a,x)=>a+x[1],0), bars=pt.ch.split(' ').length; if(tot!==bars*steps)bad.push(tr.id+':'+n+' '+tot+'/'+bars*steps); pt.ch.split(' ').forEach(c=>c.split(',').forEach(xmasChord));}
+      for(const k of['title',1,2,3,4,5]){const a=compileSong(tr,1,k), c=compileSong(tr,2,k), lead=x=>JSON.stringify(x.ev.filter(e=>e.lead).map(e=>[+e.t.toFixed(3),+e.f.toFixed(1)]));
+        if(a.ev.some(e=>!isFinite(e.t)||!isFinite(e.f)||!isFinite(e.v)||!(e.d>0)||e.f>0&&e.f<55))bad.push(tr.id+'@'+k+' notes');
+        if(lead(a)!==lead(c))bad.push(tr.id+'@'+k+' melody changes');
+        if(a.len<60||a.len>200)bad.push(tr.id+'@'+k+' length '+Math.round(a.len));} }
+    // Jingle Bells' chorus opens E E E, E E E, E G C D, E (a major third over the key note, as written)
+    const jb=XMAS_TRACKS.find(t=>t.id==='x_jingle'), ev=compileSong(jb,1,1).ev.filter(e=>e.lead), barT=240/jb.bpm, c0=(2+16)*barT;
+    const chorus=ev.filter(e=>e.t>=c0-1e-6).slice(0,11).map(e=>Math.round(12*Math.log2(e.f/440)+69)-60);
+    const tune=JSON.stringify(chorus)===JSON.stringify([4,4,4,4,4,4,4,7,0,2,4]);
+    const row=(openSettings(),document.getElementById('settingsRoot').innerText.includes('FESTIVE')); closeModal();
+    setFestive(f0||'auto');
+    ok('festive_season',dates&&off&&on&&drew===true&&!bad.length&&tune&&row,{dates,off,on,drew,bad,chorus,row}); }
   // ── Settings from the title screen: device settings only, changes redraw the window (runs last: leaves the game)
   { const cb0=PREFS.cb; quitToTitle(); closeModal();
     document.getElementById('titleSettings').click(); const t1=document.getElementById('mBody').innerText;
