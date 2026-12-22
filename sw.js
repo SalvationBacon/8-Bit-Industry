@@ -1,4 +1,4 @@
-const CACHE = 'ebi-v195';
+const CACHE = 'ebi-v196';
 const ASSETS = [
   './',
   './index.html',

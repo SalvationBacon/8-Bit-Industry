@@ -87,6 +87,16 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;b
 .logo-icon{font-size:36px;display:block;margin-bottom:14px;animation:bob 2.2s ease-in-out infinite}
 .logo-icon .uico{width:56px;height:56px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+/* festive season (v2.0.51): lights along the top bar and the title card, a hat on the logo, a greeting */
+#xmasLights,.xmas-greet{display:none}
+body.festive #xmasLights{display:block;position:fixed;top:var(--sat);left:0;right:0;height:10px;z-index:101;pointer-events:none;background:var(--xmas-lights) 0 0/32px 20px repeat-x;image-rendering:pixelated;animation:xmasTw 1.6s steps(1) infinite}
+body.festive .title-card::before{content:'';position:absolute;top:0;left:0;right:0;height:10px;pointer-events:none;background:var(--xmas-lights) 0 0/32px 20px repeat-x;image-rendering:pixelated;animation:xmasTw 1.6s steps(1) infinite}
+@keyframes xmasTw{0%{background-position:0 0}50%{background-position:0 -10px}}
+.logo-icon{position:relative}
+body.festive .logo-icon::after{content:'';position:absolute;left:calc(50% - 6px);top:-20px;width:36px;height:36px;background:var(--xmas-hat) 0 0/100% 100% no-repeat;image-rendering:pixelated;transform:rotate(14deg)}
+body.festive .xmas-greet{display:block;font-size:var(--f6);color:#ff6b6b;letter-spacing:2px;margin:-6px 0 14px;text-shadow:2px 2px 0 #000}
+body.festive.cb .xmas-greet{color:var(--red)}
+.xmas-greet .uico{width:12px;height:12px;vertical-align:-2px;margin:0 6px}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,166,35,.4)}50%{box-shadow:0 0 0 6px rgba(245,166,35,0)}}
 @keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
@@ -614,7 +624,7 @@ body.kh #toasts{bottom:calc(var(--cb) + 112px)}
       <span class="logo-rest">INDUSTRY</span>
     </div>
     <p class="tagline">START WITH NOTHING · AUTOMATE EVERYTHING · LAUNCH</p>
-    <p class="tagline" id="titleSupporter" style="display:none;color:var(--amber)"><span data-ui="support"></span> SUPPORTER <span data-ui="support"></span></p>
+    <p class="xmas-greet"><span data-ui="snow"></span>MERRY CHRISTMAS<span data-ui="snow"></span></p>
     </div>
     <div class="tc-menu" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:320px;margin:0 auto">
       <div id="titleSlots" style="width:100%"></div>
@@ -626,14 +636,15 @@ body.kh #toasts{bottom:calc(var(--cb) + 112px)}
         <button class="btn btn-sm" onclick="openBackup()" style="flex:1"><span data-ui="backup"></span>BACKUP</button>
       </div>
       <button class="btn btn-sm" id="titleSettings" onclick="openSettings()" style="width:100%"><span data-ui="settings"></span>SETTINGS</button>
-      <button class="btn btn-sm" id="titleSupport" onclick="openSupport()" style="width:100%;display:none"><span data-ui="support"></span>SUPPORTER PACK</button>
+      <button class="btn btn-sm" id="titleSupport" onclick="openSupport()" style="width:100%"><span data-ui="support"></span>SUPPORT ON KO-FI</button>
     </div>
-    <p class="v-num">v2.0.50 · 5 ZONES · IRONFIELD → THE SINGULARITY</p>
+    <p class="v-num">v2.0.51 · 5 ZONES · IRONFIELD → THE SINGULARITY</p>
   </div>
 </div>
 
 <!-- ══ GAME ══ -->
 <div id="sGame" class="screen hidden">
+  <div id="xmasLights"></div>
   <div id="hud">
     <button id="hudZone" class="hud-zone" onclick="switchTab('goal')" title="Zone goal">Z1 IRONFIELD</button>
     <div id="hudRes"></div>
@@ -815,11 +826,7 @@ const BASE_MAP_H = 64;
 let MAP_W = BASE_MAP_W;   // per-zone, set by syncMapSize() / zone mapSize
 let MAP_H = BASE_MAP_H;
 const SAVE_KEY = 'ebi_save';
-const VER      = '2.0.50';
-// The Google Play app (v2.0.38): tools/build-app.js copies the game into the Android project with this set to true.
-// It hides the dev menu (outside a sandbox), the service worker and the install button, wires the Android back button,
-// stops the factory while the app is in the background, and offers the Supporter Pack. Leave it false here.
-const STORE_BUILD=false;
+const VER      = '2.0.51';
 const TICK_MS  = 250;
 // Smog removed per scrubber every 4 ticks, one scrubber cancels ~3 oil pumps (each +0.5 per 8 ticks)
 // ── Smog (zones with the 'smog' hazard) ── per minute at T1 while working; higher tiers make more as they make more
@@ -1016,7 +1023,7 @@ const MDRUMS={
   break:{k:[0,6,10],s:[4,12],h:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},
   tick: {k:[],s:[],h:[2,6,10,14]},
 };
-const MV={pulse25:.032,pulse12:.03,square:.024,tri:.06,saw:.024,bell:.04,pad:.011,kick:.18,snare:.05,hat:.016};
+const MV={pulse25:.032,pulse12:.03,square:.024,tri:.06,saw:.024,bell:.04,pad:.011,kick:.18,snare:.05,hat:.016,jingle:.03};
 // vol: loudness trim so every track plays at about the same level (measured offline); root: MIDI note of the key; prog: chord roots as scale degrees, one per bar, for the A / B / C parts
 const MTRACKS=[
   {id:'title',vol:0.6,ctx:'title',name:'Start With Nothing',bpm:112,root:60,scale:'major',prog:[[0,4,5,3],[3,4,0,5],[5,3,0,4]],form:'song',lead:'pulse25',arp:'pulse12',bass:'tri',drums:'back',bassPat:'octave',rhy:[0,1,6,3],fx:.18},
@@ -1041,7 +1048,8 @@ const MTRACKS=[
 ];
 function mRng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
 function mHash(str){let h=2166136261;for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),16777619);return h>>>0;}
-function compileSong(tr,n){
+function compileSong(tr,n,key){
+  if(tr.carol)return compileCarol(tr,n,key);
   if(tr.raw)return {ev:_MSCHED.map(e=>({t:e.t,f:e.f,d:e.d,v:e.v*1.2,i:e.w==='triangle'?'tri':'square'})),len:_MTOTAL};
   const sc=MSCALE[tr.scale], st=60/tr.bpm/4, bar=st*16, ev=[], form=MFORMS[tr.form];
   const freq=deg=>{const o=Math.floor(deg/7), k=((deg%7)+7)%7; return 440*Math.pow(2,(tr.root+12*o+sc[k]-69)/12);};
@@ -1099,6 +1107,125 @@ function compileSong(tr,n){
   ev.sort((x,y)=>x.t-y.t);
   return {ev,len:t};
 }
+// ── Carols (v2.0.51): old public-domain Christmas songs, played in every playlist in the festive season ──
+// Each melody is written out note by note ("NOTE:length", length in 16th steps, r = rest), with one chord a bar
+// ("C", "Dm", "G7", or two split "F,C": in 4/4 half a bar each, in 3/4 one beat then two). The arrangement around
+// the melody comes from the zone it plays in (XMAS_STYLE), so Jingle Bells in The Deep is bells and echo, and in
+// The Scar a gritty saw bass. form: intro / break / outro N bars of chords, a part name plays that part's melody,
+// a trailing * replays it with the variation lead up an octave and a fuller band.
+const XMAS_TRACKS=[
+  {id:'x_jingle',carol:1,name:'Jingle Bells',bpm:144,key:0,vol:.52,
+    form:['intro2','V','C','V*','C*','outro2'],intro:['C','G7'],
+    parts:{
+      V:{mel:'G3:4 E4:4 D4:4 C4:4 G3:12 G3:2 G3:2 G3:4 E4:4 D4:4 C4:4 A3:16 A3:4 F4:4 E4:4 D4:4 B3:16 G4:4 G4:4 F4:4 D4:4 E4:16 '+
+             'G3:4 E4:4 D4:4 C4:4 G3:12 G3:4 G3:4 E4:4 D4:4 C4:4 A3:12 A3:4 A3:4 F4:4 E4:4 D4:4 G4:4 G4:4 G4:4 G4:4 A4:4 G4:4 F4:4 D4:4 C4:12 r:4',
+         ch:'C C C F Dm G G7 C C C C F F G G7 C'},
+      C:{mel:'E4:4 E4:4 E4:8 E4:4 E4:4 E4:8 E4:4 G4:4 C4:6 D4:2 E4:16 F4:4 F4:4 F4:6 F4:2 F4:4 E4:4 E4:4 E4:2 E4:2 E4:4 D4:4 D4:4 E4:4 D4:8 G4:8 '+
+             'E4:4 E4:4 E4:8 E4:4 E4:4 E4:8 E4:4 G4:4 C4:6 D4:2 E4:16 F4:4 F4:4 F4:6 F4:2 F4:4 E4:4 E4:4 E4:2 E4:2 G4:4 G4:4 F4:4 D4:4 C4:16',
+         ch:'C C C C F C D7 G7 C C C C F C G7 C'}}},
+  {id:'x_deck',carol:1,name:'Deck the Halls',bpm:118,key:2,vol:.58,
+    form:['intro2','A','A*','break2','A','outro2'],intro:['C','G7'],
+    parts:{
+      A:{mel:'G4:6 F4:2 E4:4 D4:4 C4:4 D4:4 E4:4 C4:4 D4:2 E4:2 F4:2 D4:2 E4:6 D4:2 C4:4 B3:4 C4:8 '+
+             'G4:6 F4:2 E4:4 D4:4 C4:4 D4:4 E4:4 C4:4 D4:2 E4:2 F4:2 D4:2 E4:6 D4:2 C4:4 B3:4 C4:8 '+
+             'D4:6 E4:2 F4:4 D4:4 E4:6 F4:2 G4:4 D4:4 E4:2 F#4:2 G4:4 A4:2 B4:2 C5:4 B4:4 A4:4 G4:8 '+
+             'G4:6 F4:2 E4:4 D4:4 C4:4 D4:4 E4:4 C4:4 A4:2 A4:2 A4:2 A4:2 G4:6 F4:2 E4:4 D4:4 C4:8',
+         ch:'C F,C G7,C G,C C F,C G7,C G,C G7 C,G D7,G D,G C F,C F,C G,C'}}},
+  {id:'x_wish',carol:1,name:'We Wish You a Merry Christmas',bpm:132,key:-2,vol:.6,meter:3,
+    form:['intro2','A','B','A','break2','A*','B*','A*','outro2'],intro:['G','D'],pickup:'D4:4',
+    parts:{
+      A:{mel:'G4:4 G4:2 A4:2 G4:2 F#4:2 E4:4 C4:4 E4:4 A4:4 A4:2 B4:2 A4:2 G4:2 F#4:4 D4:4 D4:4 '+
+             'B4:4 B4:2 C5:2 B4:2 A4:2 G4:4 E4:4 D4:2 D4:2 E4:4 A4:4 F#4:4 G4:8 D4:4',
+         ch:'G C A7 D B7 Em C,D G'},
+      B:{mel:'G4:4 G4:4 G4:4 F#4:8 F#4:4 G4:4 F#4:4 E4:4 D4:8 A4:4 B4:4 A4:4 G4:4 D5:4 D4:4 D4:2 D4:2 E4:4 A4:4 F#4:4 G4:8 D4:4',
+         ch:'G D A7 D G D C,D G'}}},
+  {id:'x_silent',carol:1,name:'Silent Night',bpm:78,key:0,vol:.95,meter:3,calm:1,
+    form:['intro2','A','A*','outro2'],intro:['C','G7'],
+    parts:{
+      A:{mel:'G4:6 A4:2 G4:4 E4:12 G4:6 A4:2 G4:4 E4:12 D5:8 D5:4 B4:12 C5:8 C5:4 G4:12 '+
+             'A4:8 A4:4 C5:6 B4:2 A4:4 G4:6 A4:2 G4:4 E4:12 A4:8 A4:4 C5:6 B4:2 A4:4 G4:6 A4:2 G4:4 E4:12 '+
+             'D5:8 D5:4 F5:6 D5:2 B4:4 C5:12 E5:12 C5:6 G4:2 E4:4 G4:6 F4:2 D4:4 C4:12 r:12',
+         ch:'C C C C G G C C F F C C F F C C G G7 C C C G7 C C'}}},
+];
+// Each zone's band for the carols, so they suit the place: lead, the variation's lead, accompaniment, drums, sleigh bells.
+// vol (here and on each carol) is a loudness trim, measured offline like MTRACKS, so carols play as loud as the zone tracks
+const XMAS_STYLE={
+  title:{lead:'pulse25',lead2:'square',arp:'pulse12',bass:'tri',bassPat:'oompah',drums:'back',bells:1,fx:.18},
+  1:    {vol:.88,lead:'square',lead2:'pulse25',arp:'pulse12',bass:'tri',bassPat:'oompah',drums:'four',bells:1,fx:.12},
+  2:    {lead:'pulse12',lead2:'square',arp:'pulse25',bass:'saw',bassPat:'root8',drums:'back',bells:1,fx:.15},
+  3:    {vol:1.12,lead:'bell',lead2:'pulse25',arp:'bell',bass:'tri',bassPat:'long',drums:'tick',bells:0,fx:.38,pad:1},
+  4:    {lead:'tri',lead2:'pulse25',arp:'tri',bass:'tri',bassPat:'walk',drums:'half',bells:1,fx:.22,pad:1,swing:.15},
+  5:    {vol:1.12,lead:'saw',lead2:'bell',arp:'bell',bass:'saw',bassPat:'long',drums:'half',bells:0,fx:.4,pad:1},
+};
+const XMAS_NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function xmasMidi(n){const m=/^([A-G])([#b]?)(\d)$/.exec(n);return 12*(+m[3]+1)+XMAS_NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);}
+function xmasMel(str){return str.trim().split(/\s+/).map(tok=>{const[n,l]=tok.split(':');return[n==='r'?null:xmasMidi(n),+l];});}
+function xmasChord(sym){const m=/^([A-G])([#b]?)(m?)(7?)$/.exec(sym);
+  return{root:XMAS_NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0),tones:[0,m[3]?3:4,7].concat(m[4]?[10]:[])};}
+// 3/4 bars split one beat then two; 4/4 bars split in half
+function xmasBarChords(spec,steps,meter){const p=spec.split(',').map(xmasChord);return p.length<2?[[0,p[0]]]:[[0,p[0]],[meter===3?4:steps/2,p[1]]];}
+function compileCarol(tr,n,key){
+  const S=Object.assign({},XMAS_STYLE[key]||XMAS_STYLE.title), calm=!!tr.calm;
+  const meter=tr.meter||4, steps=meter*4, st=60/tr.bpm/4, barT=st*steps, ev=[];
+  const hz=mid=>440*Math.pow(2,(mid+tr.key-69)/12);
+  let t=0;
+  const add=(s,len,mid,i,v,x)=>{const sw=meter===4&&s%4===2?(S.swing||0)*st:0; ev.push(Object.assign({t:t+s*st+sw,f:mid===null?0:hz(mid),d:len*st,v:v*(tr.vol||1)*(S.vol||1),i},x||{}));};
+  const lp=i=>i==='saw'?{lp:1800}:null;
+  const melodic=tr.form.filter(f=>tr.parts[f.replace('*','')]), lastMel=tr.form.lastIndexOf(melodic[melodic.length-1]);
+  for(let k=0;k<tr.form.length;k++){
+    const f=tr.form[k], name=f.replace('*',''), part=tr.parts[name], vary=f.endsWith('*');
+    const kind=part?'mel':f.replace(/\d+$/,''), bars=part?part.ch.split(' ').length:+f.replace(/\D+/g,'');
+    const chords=part?part.ch.split(' '):tr.intro;
+    const rng=mRng(mHash(tr.id+':'+k+':'+n)); // accompaniment details only: the melody is written
+    // the melody, bar by bar (the last time through, the final bar holds its first note)
+    if(part){
+      let mel=xmasMel(part.mel), s0=0;
+      // a part ends on the next part's pickup note; before a break or the end, that note goes and the last one holds
+      const nextMel=k+1<tr.form.length&&tr.parts[tr.form[k+1].replace('*','')];
+      if(tr.pickup&&(k===lastMel||!nextMel)){mel=mel.slice(); const pk=mel.pop(); mel[mel.length-1]=[mel[mel.length-1][0],mel[mel.length-1][1]+pk[1]];}
+      const up=vary&&Math.max(...mel.map(x=>x[0]||0))<=76?12:0, ins=vary?S.lead2:S.lead;
+      for(const[mid,len]of mel){if(mid!==null)add(s0,len*.9,mid+up,ins,MV[ins]*(calm?.85:1),Object.assign({vib:len>=8,lead:1},lp(ins))); s0+=len;}
+      if(vary&&!calm)for(let s=0,j=0;s0>0&&j<mel.length;j++){const[mid,len]=mel[j]; if(mid!==null&&len>=8)add(s,len*.9,mid-12+up,S.lead,MV[S.lead]*.35); s+=len;} // echo the long notes below
+    }
+    for(let b=0;b<bars;b++){
+      const bc=xmasBarChords(chords[b%chords.length],steps,meter);
+      const fade=kind==='intro'?Math.min(1,.45+.55*b/bars):kind==='outro'?Math.max(.2,1-b/bars):1;
+      const bs=b*steps;
+      bc.forEach(([cs,c],ci)=>{
+        const ce=ci+1<bc.length?bc[ci+1][0]:steps, span=ce-cs, rootM=60+c.root;
+        // pad: the chord held
+        if(S.pad||calm||kind!=='mel')for(const o of c.tones.slice(0,3))add(bs+cs,span,rootM+o-12,'pad',MV.pad*fade);
+        // arpeggio up and down the chord in eighths
+        if(kind!=='mel'||vary||calm||S.pad){const tones=[0,c.tones[1],7,12,c.tones[1]+12,12,7,c.tones[1]];
+          for(let s=cs,j=0;s<ce;s+=2,j++)add(bs+s,1.6,rootM+tones[j%tones.length],S.arp,MV[S.arp]*.38*fade);}
+        // bass, an octave or two down, never below what a phone speaker can play
+        let bm=36+c.root; while(hz(bm)<58)bm+=12;
+        const bv=MV[S.bass]*(S.bass==='tri'?1:1.1)*fade, bx=S.bass==='saw'?{lp:520}:null, B=(s,len,m)=>add(bs+s,len,m,S.bass,bv,bx);
+        const pat=calm||kind==='outro'?'long':S.bassPat;
+        if(pat==='long')B(cs,span*.95,bm);
+        else if(meter===3){B(cs,3.6,bm); for(let s=cs+4;s<ce;s+=4)B(s,1.6,bm+7);}
+        else if(pat==='root8')for(let s=cs;s<ce;s+=2)B(s,1.6,bm);
+        else if(pat==='walk'){const w=[0,c.tones[1],7,c.tones[1]]; for(let s=cs,j=0;s<ce;s+=4,j++)B(s,3.6,bm+w[j%4]+(j===3&&rng()<.5?2:0));}
+        else for(let s=cs,j=0;s<ce;s+=4,j++)B(s,3.6,j%2?bm+7:bm); // oompah: root, fifth
+      });
+      // drums and sleigh bells
+      if(!calm&&kind!=='outro'){
+        const half=kind!=='mel'?(S.drums==='tick'?'tick':'half'):S.drums;
+        if(meter===3){add(bs,2,null,'kick',MV.kick*fade); if(half!=='tick'){add(bs+4,2,null,'snare',MV.snare*.5*fade);add(bs+8,2,null,'snare',MV.snare*.5*fade);} [2,6,10].forEach(s=>add(bs+s,1,null,'hat',MV.hat*fade));}
+        else{const D=MDRUMS[half];
+          if(half==='tick'&&b%2===0)add(bs,2,null,'kick',MV.kick*.7*fade);
+          D.k.forEach(s=>add(bs+s,2,null,'kick',MV.kick*fade)); D.s.forEach(s=>add(bs+s,2,null,'snare',MV.snare*fade));
+          D.h.forEach(s=>add(bs+s,1,null,'hat',MV.hat*(s%4===2?1:.6)*fade));}
+        if(S.bells)for(let s=0;s<steps;s+=2)add(bs+s,1,null,'jingle',MV.jingle*(s%4===0?1:.55)*fade);
+      }
+      if((kind==='intro'||kind==='break')&&b===bars-1&&tr.pickup&&k+1<tr.form.length&&tr.parts[tr.form[k+1].replace('*','')]){ // the pickup note before the first bar
+        const[pn,pl]=tr.pickup.split(':'); add(bs+steps-+pl,+pl*.9,xmasMidi(pn),S.lead,MV[S.lead],{lead:1});}
+      t+=barT;
+    }
+  }
+  ev.sort((x,y)=>x.t-y.t);
+  return {ev,len:t,fx:S.fx};
+}
 let _music={running:false,gain:null,bus:null,send:null,delay:null,timer:null,song:null,idx:0,t0:0,key:null,cur:null,plays:{},last:{},fading:0,skip:false};
 let _noiseBuf=null, _pulseWaves={};
 function mNoise(){if(!_noiseBuf){const c=ac(),b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;_noiseBuf=b;}return _noiseBuf;}
@@ -1120,6 +1247,17 @@ function mPlay(e,t){
     const len=e.i==='hat'?.035:.13;
     g.gain.setValueAtTime(e.v,t); g.gain.exponentialRampToValueAtTime(.001,t+len);
     n.connect(f); f.connect(g); n.start(t,Math.random()*.5); n.stop(t+len+.02); done(n); return;
+  }
+  if(e.i==='jingle'){ // sleigh bells: three quick bright shakes
+    const hits=[[0,1],[.022,.6],[.045,.35]];
+    hits.forEach(([dt,k],j)=>{
+      const n=c.createBufferSource(), f=c.createBiquadFilter(), g2=c.createGain(), s0=t+dt; n.buffer=mNoise();
+      f.type='bandpass'; f.frequency.value=8500+Math.random()*1500; f.Q.value=3;
+      g2.gain.setValueAtTime(e.v*k,s0); g2.gain.exponentialRampToValueAtTime(.001,s0+.07);
+      n.connect(f); f.connect(g2); g2.connect(g); n.start(s0,Math.random()*.5); n.stop(s0+.09);
+      n.onended=()=>{try{n.disconnect();g2.disconnect();if(j===hits.length-1)g.disconnect();}catch(err){}};
+    });
+    return;
   }
   if(e.i==='pad'){
     const f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=1100; f.connect(g);
@@ -1148,14 +1286,15 @@ function mPlay(e,t){
   o.start(t); o.stop(end+.06); done(o);
 }
 function musicCtx(){return onTitle()||!G?'title':(G.zone||1);}
-function musicPlaylist(key){const l=MTRACKS.filter(t=>t.ctx===key);return l.length?l:MTRACKS.filter(t=>t.ctx===1);}
+function musicPlaylist(key){const l=MTRACKS.filter(t=>t.ctx===key), base=l.length?l:MTRACKS.filter(t=>t.ctx===1);return FESTIVE?base.concat(XMAS_TRACKS):base;}
 function mNext(key,at){
   const list=musicPlaylist(key), last=_music.last[key];
-  const pick=list.length>1?list.filter(t=>t.id!==last):list;
+  let pick=list.length>1?list.filter(t=>t.id!==last):list;
+  if(FESTIVE&&!last)pick=pick.filter(t=>t.carol); // in the festive season each place opens with a carol
   const tr=pick[Math.floor(Math.random()*pick.length)];
   _music.last[key]=tr.id; _music.plays[tr.id]=(_music.plays[tr.id]||0)+1;
-  _music.cur=tr; _music.key=key; _music.song=compileSong(tr,_music.plays[tr.id]); _music.idx=0; _music.t0=at;
-  try{const c=ac(); _music.send.gain.setValueAtTime(tr.fx||0,c.currentTime); _music.delay.delayTime.setValueAtTime(tr.raw?.36:Math.min(.9,45/(tr.bpm||112)),c.currentTime);}catch(e){}
+  _music.cur=tr; _music.key=key; _music.song=compileSong(tr,_music.plays[tr.id],key); _music.idx=0; _music.t0=at;
+  try{const c=ac(); _music.send.gain.setValueAtTime(_music.song.fx??tr.fx??0,c.currentTime); _music.delay.delayTime.setValueAtTime(tr.raw?.36:Math.min(.9,45/(tr.bpm||112)),c.currentTime);}catch(e){}
 }
 function mTick(){
   if(!_music.running)return;
@@ -2245,9 +2384,11 @@ const GROUND={
   4:{base:'#0f1e1a',a:'#152823',b:'#0b1613',speck:'#2f6e4c'},   // jungle floor
   5:{base:'#130f1d',a:'#1a1428',b:'#0c0a14',speck:'#7a58b0'},   // the void
 };
-function groundSpr(zone,v){
+// fv: which of 8 frost drifts lies on this tile in the festive season (-1 none); it comes from frostVar(x,y)
+function groundSpr(zone,v,fv=-1){
   if(zone===5)return voidGroundSpr(v);
-  return mkSpr(`g${zone}:${v}`,16,16,({P,R})=>{
+  const frost=fv>=0&&frostOn(zone);
+  return mkSpr(`g${zone}:${v}${frost?':f'+fv:''}`,16,16,({P,R})=>{
     const p=GROUND[zone]||GROUND[1];
     R(0,0,16,16,p.base);
     for(let y=0;y<16;y++)for(let x=0;x<16;x++){
@@ -2255,6 +2396,7 @@ function groundSpr(zone,v){
       if(n<.16)P(x,y,p.a); else if(n>.9)P(x,y,p.b);
       if(n>.988)P(x,y,p.speck);
     }
+    if(frost)frostTile(P,zone,fv);
     // soft tile seam so the grid still reads
     R(0,15,16,1,shade(p.base,-.25)); R(15,0,1,16,shade(p.base,-.25));
   });
@@ -2375,17 +2517,12 @@ function resSpr(res,v,f){
 
 // ── Machine chassis + per-machine art ──
 const STEEL={o:'#101215',b:'#383d45',hi:'#5c636e',dk:'#22252a',rv:'#7c848f'};
-// Supporter Pack (v2.0.38): Gilded Machines blend every chassis toward gold, with gold rivets and a bright top edge.
-// machineSpr() keys carry GILD, so turning it on or off just draws new sprites.
-let GILD=false;
-const GOLD={o:'#1c1405',rv:'#fff3b0',g:[0xc8,0x96,0x32]};
-function gildCol(hex){const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map((v,i)=>Math.round(v*.4+GOLD.g[i]*.6));return '#'+((1<<24)|(c[0]<<16)|(c[1]<<8)|c[2]).toString(16).slice(1);}
 function chassis(a,w,h,base){
-  const {R,P}=a, b0=base||STEEL.b, b=GILD?gildCol(b0):b0;
-  R(0,0,w,h,GILD?GOLD.o:STEEL.o); R(1,1,w-2,h-2,b);
-  R(1,1,w-2,1,shade(b,GILD?.45:.25)); R(1,1,1,h-2,shade(b,.18));
+  const {R,P}=a, b=base||STEEL.b;
+  R(0,0,w,h,STEEL.o); R(1,1,w-2,h-2,b);
+  R(1,1,w-2,1,shade(b,.25)); R(1,1,1,h-2,shade(b,.18));
   R(1,h-2,w-2,1,shade(b,-.35)); R(w-2,1,1,h-2,shade(b,-.3));
-  for(const[x,y]of[[2,2],[w-3,2],[2,h-3],[w-3,h-3]])P(x,y,GILD?GOLD.rv:STEEL.rv);
+  for(const[x,y]of[[2,2],[w-3,2],[2,h-3],[w-3,h-3]])P(x,y,STEEL.rv);
 }
 function gearArt(a,cx,cy,r,col,f){
   const {P,C}=a;
@@ -2547,7 +2684,7 @@ function machineSpr(type,frame,on){
   const art=MACHINE_ART[type]; if(!art)return null;
   const[w,h]=MDEFS[type].size, sw=type==='singularity'?80:w*16, sh=type==='singularity'?80:h*16;
   const fr=on?frame%4:0;
-  return mkSpr(`m:${type}:${fr}:${on?1:0}${GILD?':g':''}`,sw,sh,a=>art(a,fr,on));
+  return mkSpr(`m:${type}:${fr}:${on?1:0}`,sw,sh,a=>art(a,fr,on));
 }
 // Belt tread: drawn facing right, rotated at draw time; 4 frames scroll the ridges
 function beltSpr(fr,tier=1){
@@ -2755,7 +2892,7 @@ function stageSpr(name){
 function anySpr(id){return itemSpr(id)||(MDEFS[id]&&MACHINE_ART[id]?machineSpr(id,0,false):null);}
 // Icon for an item or machine id, as HTML: pixel sprite, or emoji when textures are off
 function iconHtml(id,fallback){
-  if(TEX_PIXEL){const s=anySpr(id); if(s)return `<img class="ico" data-i="${id}" src="${sprURL('ico:'+id+(GILD&&MDEFS[id]?':g':''),s)}" alt="">`;}
+  if(TEX_PIXEL){const s=anySpr(id); if(s)return `<img class="ico" data-i="${id}" src="${sprURL('ico:'+id,s)}" alt="">`;}
   return ITEMS[id]?.icon||MDEFS[id]?.icon||fallback||'·';
 }
 // Draw a machine sprite into its footprint. A non-square machine lying on its side (facing down or up)
@@ -2896,6 +3033,18 @@ const UI_ART={
   support({R,P}){R(2,4,4,6,'#f5a623');R(10,4,4,6,'#f5a623');R(3,3,3,1,'#f5a623');R(10,3,3,1,'#f5a623');R(6,5,4,6,'#f5a623');
     R(3,10,10,1,'#f5a623');R(4,11,8,1,'#f5a623');R(5,12,6,1,'#f5a623');R(6,13,4,1,'#f5a623');R(7,14,2,1,'#f5a623');
     R(3,4,2,2,'#ffe9a0');P(3,6,'#ffe9a0');R(11,11,1,1,'#a86c08');R(9,13,1,1,'#a86c08');R(12,9,1,2,'#a86c08');},
+  // festive season (v2.0.51)
+  snow({P,L,R}){const c='#bfe3ff';L(8,1,8,15,c);L(1,8,15,8,c);L(3,3,13,13,c);L(13,3,3,13,c);
+    for(const[x,y]of[[6,2],[10,2],[6,14],[10,14],[2,6],[2,10],[14,6],[14,10]])P(x,y,c);R(7,7,3,3,'#ffffff');},
+  tree({R,P}){R(7,13,2,3,'#6b4226');
+    for(let r=0;r<11;r++){const hw=Math.floor(r*.55)+1;R(8-hw,2+r,hw*2,1,r%4===3?'#1f6e37':'#2e9e4f');}
+    R(7,0,2,2,'#ffd600');P(6,1,'#ffd600');P(9,1,'#ffd600');
+    for(const[x,y,c]of[[6,6,'#ff3b3b'],[9,8,'#4fa3ff'],[5,10,'#ffd600'],[10,11,'#ff3b3b'],[7,11,'#ffffff'],[8,4,'#ffffff']])P(x,y,c);},
+  santahat({R,P}){const r='#d62828',d='#9c1b1b';
+    for(let y=4;y<11;y++){const x0=3+Math.round((y-4)*-.15)+(10-y>4?2:0), x1=12-Math.round((10-y)*.6);R(x0,y,Math.max(1,x1-x0),1,r);P(x1-1,y,d);}
+    R(9,3,3,1,r);R(11,2,2,1,r);R(12,3,1,2,d);
+    R(12,0,3,3,'#f4f4f4');P(12,2,'#cfd8e0');
+    R(1,11,13,3,'#f4f4f4');R(1,13,13,1,'#cfd8e0');P(1,11,'#cfd8e0');},
   install({R,P}){R(4,1,8,14,'#3a3a3a');R(5,2,6,10,'#26c6a0');R(7,13,2,1,'#7a7a7a');R(7,4,2,4,'#0d3a30');R(5,7,6,1,'#0d3a30');R(6,8,4,1,'#0d3a30');P(7,9,'#0d3a30');P(8,9,'#0d3a30');},
   // HUD gauges
   power({P}){const px=[[9,0],[8,1],[9,1],[7,2],[8,2],[6,3],[7,3],[5,4],[6,4],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[8,6],[9,6],[10,6],[7,7],[8,7],[9,7],[6,8],[7,8],[8,8],[5,9],[6,9],[7,9],[5,10],[6,10],[4,11],[5,11],[4,12],[3,13]];
@@ -3019,7 +3168,7 @@ const EMOJI_PIX={'⛏️':'ui:pick','⛏':'ui:pick','🔨':'ui:craft','🏗️':
   '⚠️':'ui:warn','⚠':'ui:warn','🌫️':'ui:smog','💧':'ui:pressure','☀️':'ui:sun','🌑':'ui:moon','🌱':'ui:sprout','🥀':'ui:wilt',
   '🌡️':'ui:heat','📕':'sci_void','✨':'ui:stardust','🗺️':'ui:map','💥':'ui:demolish','☢️':'ui:rad','⭐':'ui:perks','🛠':'ui:dev',
   '⏩':'ui:fast','⚡':'ui:power','📦':'ui:inventory','🏆':'ui:achievements','💾':'ui:saves','🛟':'ui:backup','📖':'ui:recipes',
-  '📐':'ui:blueprint','📲':'ui:install','💛':'ui:support','🔒':'ui:devlock','⚙️':'ui:settings','🌸':'ui:bloom','🌌':'singularity',
+  '📐':'ui:blueprint','📲':'ui:install','💛':'ui:support','🎄':'ui:tree','❄️':'ui:snow','❄':'ui:snow','🎅':'ui:santahat','🔒':'ui:devlock','⚙️':'ui:settings','🌸':'ui:bloom','🌌':'singularity',
   '🕳':'ui:cave','⏸':'ui:pause','✋':'ui:hand','⏱':'ui:clock','📤':'ui:export','📥':'ui:import','⬇':'ui:import','⬆':'ui:up',
   '🎵':'ui:music','🎨':'ui:colours','⌨':'ui:keys','🔉':'ui:sound','🔊':'ui:sound','🎞':'ui:film','🖼':'ui:picture','📳':'ui:vibrate','📄':'ui:file','📋':'ui:copy',
   '✕':'ui:close','✗':'ui:close','✓':'ui:check','☰':'ui:menu','→':'ui:ar','↓':'ui:ad','←':'ui:al','↑':'ui:au','▸':'ui:ar','▾':'ui:ad','↻':'ui:rotate','✥':'ui:move','👆':'ui:select','⬚':'ui:multisel','💚':'circuit','🌿':'ui:sprout','🔋':'accumulator','🗒':'sci_red'};
@@ -3083,6 +3232,7 @@ function uiIcon(name,cls=''){const s=uiSpr(name);return s?`<img class="uico ${cl
 const PREFS_KEY='ebi_prefs';
 const RES_STEPS=[1,.75,.5,.35,.25,.1];
 const PREFS=(()=>{const d={fps:60,res:1,haptics:true,music:true,sfx:true,musicVol:0.7,cb:false,timer:false,keyHints:true};try{return Object.assign(d,JSON.parse(localStorage.getItem(PREFS_KEY)||'{}'));}catch(e){return d;}})();
+delete PREFS.supporter; delete PREFS.gild; // the Play Store app's Supporter Pack (gone in v2.0.50)
 function savePrefs(){try{localStorage.setItem(PREFS_KEY,JSON.stringify(PREFS));}catch(e){}}
 function setPref(k,v){
   PREFS[k]=v; savePrefs();
@@ -3099,6 +3249,105 @@ function applyColourBlind(){
 }
 function setColourBlind(on){PREFS.cb=on;savePrefs();applyColourBlind();refreshSettings();}
 function batterySaver(on){PREFS.fps=on?30:60;PREFS.res=on?.5:1;savePrefs();if(canvas)sizeCanvas();refreshSettings();}
+
+// ═══════════════════════════════════════════════════
+//  FESTIVE SEASON (v2.0.51): snow, frost, lights and carols from 1 December to 6 January
+// ═══════════════════════════════════════════════════
+// PREFS.festive: 'auto' (default, in season only), 'on' (all year) or 'off'. FESTIVE is the live answer, checked on load,
+// when the setting changes and once a minute (a game left open over New Year switches itself off on 7 January).
+let FESTIVE=false;
+function inFestiveSeason(d=new Date()){const m=d.getMonth();return m===11||(m===0&&d.getDate()<=6);}
+function festiveOn(){const f=PREFS.festive||'auto';return f==='on'||(f==='auto'&&inFestiveSeason());}
+function applyFestive(){
+  const on=festiveOn();
+  if(on!==FESTIVE){
+    FESTIVE=on; invalidateChunks(); // the ground is baked into chunks, frosted or not
+    try{if(TITLE.scene)TITLE.scene.ground=titleGround(TITLE.scene);}catch(e){}
+  }
+  if(document.body)document.body.classList.toggle('festive',on);
+  const root=document.documentElement;
+  if(on&&!root.style.getPropertyValue('--xmas-lights')){
+    root.style.setProperty('--xmas-lights',`url(${xmasLightsUrl()})`);
+    root.style.setProperty('--xmas-hat',`url(${sprURL('ui:santahat',uiSpr('santahat'))})`);
+  }
+}
+function setFestive(v){PREFS.festive=v;savePrefs();applyFestive();refreshSettings();}
+// Frost: snow lies in drifts on the ground of the surface zones (The Deep is a cave and the Singularity is space,
+// so they only get the falling snow)
+const FROST_ZONES=new Set([1,2,4]);
+function frostOn(zone){return FESTIVE&&FROST_ZONES.has(zone);}
+function frostVar(x,y){return Math.floor(hash2(x,y,977)*12)-4;} // a third of the ground stays clear
+function frostTile(P,zone,v){
+  const seed=v*13+zone*7+3, blobs=1+(hash2(0,0,seed+5)>.6?1:0);
+  for(let b=0;b<blobs;b++){ // a drift or two, soft at the edges
+    const bx=2+Math.floor(hash2(b,1,seed)*11), by=2+Math.floor(hash2(b,2,seed)*11), rx=2+Math.floor(hash2(b,3,seed)*2), ry=1+Math.floor(hash2(b,4,seed)*2);
+    for(let y=by-ry;y<=by+ry;y++)for(let x=bx-rx;x<=bx+rx;x++){
+      if(x<0||y<0||x>14||y>14)continue;
+      const d=((x-bx)/(rx+.5))**2+((y-by)/(ry+.5))**2;
+      if(d<1&&hash2(x,y,seed+9)>d*.7)P(x,y,d<.4?'#eef6ff':'#c3d1e0');
+    }
+  }
+  for(let y=0;y<15;y++)for(let x=0;x<15;x++)if(hash2(x,y,seed+91)>.975)P(x,y,'#dfe9f4'); // loose flakes
+}
+// A cap of snow along the top of a building, w tiles wide, with a few icicles
+function snowCapSpr(w){
+  return mkSpr(`snowcap:${w}`,w*16,6,({P,R})=>{
+    const W=w*16;
+    for(let x=1;x<W-1;x++){
+      const n=hash2(x>>1,0,w*17+3), h=n<.3?1:n<.8?2:3;
+      R(x,3-h,1,h,'#f4f9ff'); P(x,3,'#c4d4e6');
+      if(hash2(x,1,w*29+5)>.9&&x>2&&x<W-3){P(x,4,'#bfe3ff');if(hash2(x,2,w)>.5)P(x,5,'#8fc8f0');}
+    }
+  });
+}
+const SNOWCAP_SKIP=new Set(['belt','splitter','tunnel','pipe','inserter','long_inserter']);
+function drawSnowCap(g,type,px,py,pw,ts){
+  if(SNOWCAP_SKIP.has(type)||ts<10)return;
+  const w=Math.max(1,Math.round(pw/ts)), u=ts/16;
+  g.drawImage(snowCapSpr(w),Math.floor(px),Math.floor(py-u*1.5),Math.ceil(pw),Math.ceil(u*6));
+}
+// Falling snow, in screen space, with a little parallax when the camera moves. Stateless: every flake's place
+// comes from the clock, so it costs nothing to keep and never drifts out of step with a capped frame rate.
+function drawSnow(g,W,H,t,camX=0,camY=0){
+  const n=Math.min(150,Math.round(W*H/6500)), u=Math.max(2,Math.round(Math.min(W,H)/320)), s=t/1000;
+  for(let i=0;i<n;i++){
+    const r1=hash2(i,1,71), r2=hash2(i,2,71), r3=hash2(i,3,71), depth=.4+r2*.6;
+    const big=r3>.72, sz=big?u*2:u, sp=(14+34*depth);
+    const y=(((r1*(H+40)+s*sp-camY*.12*depth)%(H+40))+(H+40))%(H+40)-20;
+    const x=(((hash2(i,4,71)*W+Math.sin(s*(.5+r3)+i)*10*depth-camX*.12*depth)%W)+W)%W;
+    g.fillStyle=big?'rgba(255,255,255,.85)':`rgba(225,238,255,${.35+.4*depth})`;
+    g.fillRect(Math.round(x),Math.round(y),sz,sz);
+  }
+}
+// The string of lights along the top bar and the title card: a 16×5 pixel tile, two frames stacked (the CSS swaps
+// them to twinkle), drawn once to a data URL
+function xmasLightsUrl(){
+  const c=document.createElement('canvas'); c.width=16; c.height=10; const g=c.getContext('2d');
+  const cols=['#ff3b3b','#ffd600','#39d353','#4fa3ff'];
+  for(let f=0;f<2;f++){
+    const y0=f*5; g.fillStyle='#1d3a24';
+    for(let x=0;x<16;x++)g.fillRect(x,y0+(x%8<4?0:1),1,1); // the sagging wire
+    for(let b=0;b<2;b++){
+      const x=3+b*8, lit=(b+f)%2===0, col=cols[(b*2+f)%4];
+      g.fillStyle='#2a2a2a'; g.fillRect(x,y0+1,2,1);
+      g.fillStyle=lit?col:shade(col,-.55); g.fillRect(x,y0+2,2,2); g.fillRect(x+(b?0:1),y0+4,1,1);
+      if(lit){g.fillStyle='#ffffff'; g.fillRect(x,y0+2,1,1);}
+    }
+  }
+  return c.toDataURL();
+}
+function festiveSeasonYear(d=new Date()){return d.getMonth()===0?d.getFullYear()-1:d.getFullYear();}
+// One greeting a season, the first time a game starts
+function festiveGreeting(){
+  if(!FESTIVE||(PREFS.festive||'auto')!=='auto'||PREFS.xmasSeen===festiveSeasonYear())return;
+  PREFS.xmasSeen=festiveSeasonYear(); savePrefs();
+  const greet=()=>{ // after the arrival message, never on top of it
+    if(onTitle())return;
+    if(!document.getElementById('mOverlay').classList.contains('hidden'))return setTimeout(greet,800);
+    toast('🎄 Merry Christmas from the factory!','success');
+  };
+  setTimeout(greet,1500);
+}
 
 // ═══════════════════════════════════════════════════
 //  TITLE SCREEN: a living factory behind the menu
@@ -3204,7 +3453,7 @@ function titleGround(S){
     const r=S.res[y][x], v=(x*7+y*13)&3;
     if(S.wall[y][x]){const open=(i,j)=>i>=0&&j>=0&&i<S.w&&j<S.h&&!S.wall[j][i];
       g.drawImage(wallSpr((open(x,y-1)?1:0)|(open(x+1,y)?2:0)|(open(x,y+1)?4:0)|(open(x-1,y)?8:0),(x*31+y*17)%8),x*16,y*16);continue;}
-    g.drawImage(r?resSpr(r,v,0):groundSpr(S.zone,v),x*16,y*16);
+    g.drawImage(r?resSpr(r,v,0):groundSpr(S.zone,v,frostVar(x,y)),x*16,y*16);
     if(y>0&&S.wall[y-1][x]){g.fillStyle='rgba(0,0,0,.4)';g.fillRect(x*16,y*16,16,2);}
   }
   return c;
@@ -3279,6 +3528,7 @@ function drawTitle(t){
     const spr=machineSpr(m.type,(fr+m.ph)&3,true);
     if(m.type==='inserter'){g.save();g.translate(px+ts/2,py+ts/2);g.rotate((m.dir+1)*Math.PI/2);g.drawImage(spr,-ts/2,-ts/2,ts,ts);g.restore();continue;}
     g.drawImage(spr,Math.floor(px),Math.floor(py),Math.ceil(w*ts),Math.ceil(h*ts));
+    if(FESTIVE)drawSnowCap(g,m.type,px,py,w*ts,ts);
     if(m.type==='singularity'){
       const W2=w*ts, cx=W2/2, cy=h*ts/2, R=W2*.42, sp=(Math.sin(t/1600)+1)/2, rot=t/400*(1+sp*3);
       pixelFx(g,px,py,W2,h*ts,ts,c=>{
@@ -3296,6 +3546,7 @@ function drawTitle(t){
     for(let i=0;i<26;i++){const x=(i*211+Math.sin(t/1700+i)*40+cw)%cw, y=(i*137+t*.008*(i%5+1))%ch;
       g.fillStyle=`rgba(${col},${.25+.35*((Math.sin(t/500+i)+1)/2)})`;g.fillRect(Math.floor(x),Math.floor(ch-y),2,2);}
   }
+  if(FESTIVE)drawSnow(g,cw,ch,t,camX,camY);
   // vignette so the menu stays readable, then the scene crossfade
   const vg=g.createRadialGradient(cw/2,ch*.45,Math.min(cw,ch)*.2,cw/2,ch*.45,Math.max(cw,ch)*.75);
   vg.addColorStop(0,'rgba(0,0,0,.25)'); vg.addColorStop(1,'rgba(0,0,0,.85)');
@@ -3328,7 +3579,7 @@ const ANIM_RES=new Set(['oil','brine','enzymes','luminite','radiant_dust']);
 const chunkCache={key:'',map:null,c:new Map()};
 function invalidateChunks(){chunkCache.c.clear();chunkCache.key='';}
 function groundChunk(cx,cy){
-  const key=`${G.zone}:${MAP_W}x${MAP_H}`;
+  const key=`${G.zone}:${MAP_W}x${MAP_H}:${FESTIVE}`;
   if(chunkCache.map!==G.map||chunkCache.key!==key){chunkCache.c.clear();chunkCache.map=G.map;chunkCache.key=key;}
   const id=cy*1000+cx;
   let ch=chunkCache.c.get(id);
@@ -3340,7 +3591,7 @@ function groundChunk(cx,cy){
     const tx=cx*CHUNK+x, ty=cy*CHUNK+y; if(tx>=MAP_W||ty>=MAP_H)continue;
     const tile=G.map[ty][tx], v=(tx*7+ty*13)&3, res=tile.type===T_RESOURCE?tile.res:null;
     if(tile.type===T_WALL){g.drawImage(wallSpr(wallMask(tx,ty),(tx*31+ty*17)%8),x*16,y*16);continue;}
-    g.drawImage(res?resSpr(res,v,0):groundSpr(G.zone,v),x*16,y*16);
+    g.drawImage(res?resSpr(res,v,0):groundSpr(G.zone,v,frostVar(tx,ty)),x*16,y*16);
     if(ty>0&&G.map[ty-1][tx].type===T_WALL){g.fillStyle='rgba(0,0,0,.4)';g.fillRect(x*16,y*16,16,2);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x*16,y*16+2,16,2);} // the rock's shadow
     if(res&&ANIM_RES.has(res))anim.push(tx,ty);
   }
@@ -3765,6 +4016,7 @@ function draw(){
     const sprM=TEX_PIXEL&&machineSpr(m.type,Math.floor(now/140),machineWorking(m));
     if(sprM){
       drawMachSpr(ctx,sprM,m.type,m.dir,px,py,pw,ph);
+      if(FESTIVE)drawSnowCap(ctx,m.type,px,py,pw,ts);
     } else {
     ctx.fillStyle='#141414'; ctx.fillRect(px,py,pw,ph);
     ctx.strokeStyle=busy||isPowering?col:isStub?'#3a2a4a':'#252525';
@@ -4228,6 +4480,7 @@ function draw(){
       }
     }
   }
+  if(FESTIVE)drawSnow(ctx,W,H,now,cx,cy);
 }
 
 const ripples=[];
@@ -5924,17 +6177,17 @@ const THEMES={
   violet: {name:'Nebula',  cost:3, amber:'#b388ff', teal:'#80deea'},
   crimson:{name:'Red Giant',cost:3,amber:'#ff5252', teal:'#ffd740'},
   mono:   {name:'Mono',    cost:3, amber:'#e0e0e0', teal:'#9e9e9e'},
-  golden: {name:'Golden Hour',cost:0,amber:'#ffd54a', teal:'#ff8f6b', supporter:true}, // Supporter Pack only
 };
 function loadPrestige(){
   const base={stardust:0,total:0,bangs:0,owned:{},theme:'default'};
-  try{return Object.assign(base,JSON.parse(localStorage.getItem(PRESTIGE_KEY)||'{}'));}catch(e){return base;}
+  let p; try{p=Object.assign(base,JSON.parse(localStorage.getItem(PRESTIGE_KEY)||'{}'));}catch(e){p=base;}
+  if(!THEMES[p.theme])p.theme='default'; // the Play Store app's Golden Hour theme is gone (v2.0.50)
+  return p;
 }
 let PRESTIGE=loadPrestige();
 function savePrestige(){try{localStorage.setItem(PRESTIGE_KEY,JSON.stringify(PRESTIGE));}catch(e){}}
 function applyTheme(){
-  let t=THEMES[PRESTIGE.theme]||THEMES.default;
-  if(t.supporter&&!supporter())t=THEMES.default; // a backup carried to a device without the Supporter Pack
+  const t=THEMES[PRESTIGE.theme]||THEMES.default;
   document.documentElement.style.setProperty('--amber',t.amber);
   document.documentElement.style.setProperty('--teal',t.teal);
 }
@@ -5994,8 +6247,7 @@ function openStardustShop(){
   }
   html+=`<span class="sec-label" style="margin-top:8px">THEMES</span><div style="display:flex;flex-wrap:wrap;gap:4px">`;
   for(const[id,t]of Object.entries(THEMES)){
-    if(t.supporter&&!supporter())continue;
-    const owned=id==='default'||t.supporter||PRESTIGE.owned['theme_'+id], active=PRESTIGE.theme===id;
+    const owned=id==='default'||PRESTIGE.owned['theme_'+id], active=PRESTIGE.theme===id;
     html+=`<button class="mini-btn ${active?'teal':owned?'':'amber'}" style="border-color:${t.amber};color:${t.amber}" onclick="${owned?`useTheme('${id}')`:`buyStardust('theme_${id}',${t.cost})`}">
       ${active?'● ':''}${t.name}${owned?'':` ✨${t.cost}`}</button>`;
   }
@@ -10096,8 +10348,8 @@ function openBigMenu(section){
     ['backup','🛟','BACKUP',''],
     ...(canInstall()?[['install','📲','INSTALL','']]:[]),
     ...(G.sandbox?[['sandbox','🏗️','SANDBOX','']]:[]),
-    ...(STORE_BUILD?[['support','💛','SUPPORT','']]:[]),
-    ...(STORE_BUILD&&!G.sandbox?[]:[G.devMode?['dev','🛠','DEV','ON']:['devlock','🔒','DEV','']]),
+    ['support','💛','SUPPORT',''],
+    G.devMode?['dev','🛠','DEV','ON']:['devlock','🔒','DEV',''],
   ];
   const body=`<div class="menu-zone">
       <div style="color:var(--amber);font-size:var(--f7)">ZONE ${G.zone} · ${zd.name.toUpperCase()}</div>
@@ -10142,6 +10394,8 @@ function openSettings(){
   settingsHtml+=row('🖼️ RES',RES_STEPS.map(r=>`<button class="mini-btn ${PREFS.res===r?'amber':'dim'}" onclick="setPref('res',${r})">${Math.round(r*100)}%</button>`).join(''));
   settingsHtml+=row('🔋 SAVER',`<button class="mini-btn ${saver?'teal':'dim'}" onclick="batterySaver(${!saver})">${saver?'ON':'OFF'}</button><span style="font-size:var(--f4);color:var(--text3);flex:1;line-height:1.8">30 FPS + 50% resolution</span>`);
   settingsHtml+=row('⏱ TIMER',`<button class="mini-btn ${PREFS.timer?'teal':'dim'}" onclick="setPref('timer',${!PREFS.timer});if(G&&!onTitle())updateHUD()">${PREFS.timer?'ON':'OFF'}</button><span style="font-size:var(--f4);color:var(--text3);flex:1;line-height:1.8">A clock for each zone and the whole run, with your best times (GOAL tab)</span>`);
+  const fv=PREFS.festive||'auto';
+  settingsHtml+=row('🎄 FESTIVE',[['auto','AUTO'],['on','ON'],['off','OFF']].map(([v,l])=>`<button class="mini-btn ${fv===v?'teal':'dim'}" onclick="setFestive('${v}')">${l}</button>`).join('')+`<span style="font-size:var(--f4);color:var(--text3);flex:1;line-height:1.8;min-width:120px">Snow, lights and carols. AUTO: 1 December to 6 January${FESTIVE?' (on now)':''}</span>`);
   settingsHtml+=row('🎨 COLOURS',`<button class="mini-btn ${PREFS.cb?'teal':'dim'}" onclick="setColourBlind(${!PREFS.cb})">${PREFS.cb?'ON':'OFF'}</button><span style="font-size:var(--f4);color:var(--text3);flex:1;line-height:1.8">Colour-blind mode: blue for good, pink for bad, and a cross on blocked spots</span>`);
   settingsHtml+=row('📳 HAPTICS',navigator.vibrate?`<button class="mini-btn ${PREFS.haptics!==false?'teal':'dim'}" onclick="setPref('haptics',${PREFS.haptics===false});haptic('place')">${PREFS.haptics!==false?'ON':'OFF'}</button>`:`<span style="font-size:var(--f4);color:var(--text3)">Not supported in this browser</span>`);
   settingsHtml+=`<div style="font-size:var(--f4);color:var(--text3);line-height:1.9;margin:-2px 0 8px">Lower FPS and resolution save battery. The factory runs at the same speed either way.</div>`;
@@ -10229,23 +10483,9 @@ async function copyBackup(){
   if(b)b.textContent=ok?'✓ COPIED':'SELECT + COPY';
 }
 function downloadBackup(){saveTextFile(`8bit-industry-backup-${new Date().toISOString().slice(0,10)}.txt`,backupCode);}
-// Save a text file (backup or blueprint codes). The web downloads it. Android's WebView ignores download links, so the
-// FILE button did nothing in the app (a tester's report, v2.0.47): there the file is written to the app's cache with the
-// Capacitor Filesystem plugin and handed to Android's share sheet (Share plugin), where Save to Files, Drive, email or a
-// message keeps it. Cancelling the sheet is not an error.
-const FILE_LABEL=STORE_BUILD?'📤 SHARE FILE':'⬇ FILE';
-async function saveTextFile(name,text){
-  const P=window.Capacitor?.Plugins, FS=P?.Filesystem, SH=P?.Share;
-  if(STORE_BUILD&&FS&&SH){
-    try{
-      const {uri}=await FS.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});
-      await SH.share({title:name,files:[uri],dialogTitle:'Save or send your file'});
-    }catch(e){
-      if(/cancel/i.test(String(e&&e.message||e)))return;
-      toast('Could not save the file: use COPY instead ('+String(e&&e.message||e).slice(0,60)+')','bad');
-    }
-    return;
-  }
+// Save a text file (backup or blueprint codes) as a download.
+const FILE_LABEL='⬇ FILE';
+function saveTextFile(name,text){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
   a.download=name; document.body.appendChild(a); a.click(); a.remove();
@@ -10283,7 +10523,7 @@ function applyBackup(){
   if(d.blueprints!==undefined)put(BP_KEY,d.blueprints); // older backups had none: keep this device's library
   if(d.times!==undefined)put(TIMES_KEY,d.times);         // best times (v2.0.29), the same
   (d.slots||[]).forEach((v,i)=>put(`ebi_save_slot${i+1}`,v));
-  reloadSafe();
+  location.reload();
 }
 
 // ═══ INSTALL ═══
@@ -10293,7 +10533,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=
 window.addEventListener('appinstalled',()=>{installEvt=null;updateInstallBtn();});
 function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
 function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
-function canInstall(){return !STORE_BUILD&&!isStandalone()&&(!!installEvt||isIOS());}
+function canInstall(){return !isStandalone()&&(!!installEvt||isIOS());}
 function updateInstallBtn(){const b=document.getElementById('titleInstall');if(b)b.style.display=canInstall()?'':'none';}
 async function installApp(){
   if(installEvt){
@@ -10344,7 +10584,6 @@ function deleteSlot(s){
 }
 
 function promptDevUnlock(){
-  if(STORE_BUILD&&!G?.sandbox)return; // no dev menu in the Play Store app
   closeModal();
   showModal('🔒 DEV UNLOCK',
     `<div style="font-size:var(--f6);color:var(--text2);line-height:2;margin-bottom:10px">Enter the dev code:</div>
@@ -10506,7 +10745,7 @@ function devCompleteZone(){
 function devReset(){
   showModal('RESET SAVE?',
     '<div style="font-size:var(--f6);color:var(--red)">This will wipe everything and start a new game.</div>',
-    `<button class="btn btn-sm btn-red" onclick="noSave=true;localStorage.removeItem('${saveKey()}');reloadSafe()">RESET</button>
+    `<button class="btn btn-sm btn-red" onclick="noSave=true;localStorage.removeItem('${saveKey()}');location.reload()">RESET</button>
      <button class="btn btn-sm" onclick="closeModal()">CANCEL</button>`
   );
 }
@@ -10741,10 +10980,9 @@ function newGame(){
   startGame(true);
 }
 
-// Website only: one GoatCounter event when a game starts (new game, continue, or a loaded slot).
-// The script is async, so wait until count() exists. The Play Store app never loads the script.
+// One GoatCounter event when a game starts (new game, continue, or a loaded slot).
+// The script is async, so wait until count() exists.
 function countGameStart(){
-  if(STORE_BUILD)return;
   try{
     const ev={path:'8-bit-industry-start',title:'Game started',event:true,no_session:true};
     let n=0;
@@ -10760,7 +10998,6 @@ function countGameStart(){
 
 function startGame(isNew){
   stopTitleScene(); clearUndo(); moveState={active:false,machineId:null,origX:0,origY:0}; // a held machine belonged to the old game
-  if(STORE_BUILD&&!G.sandbox){G.devMode=false;G.devFreeBuild=false;G.devFreeCraft=false;G.devTickSpeed=1;} // a web backup carried into the app
   SING_REQS=singReqsFor(PRESTIGE.bangs); // this universe's Singularity (25% bigger per Big Bang)
   UNIVERSE_SCALE=universeScaleFor(PRESTIGE.bangs); // and its research and rockets (25% more per Big Bang)
   if(G._newFloor){delete G._newFloor;setTimeout(()=>toast('New: the Factory Floor! Scroll down past the ore fields for open ground','ok'),1500);}
@@ -10812,185 +11049,30 @@ function startGame(isNew){
     ),700);
   }
   try{countGameStart();}catch(e){}
+  festiveGreeting();
 }
 
 // ═══════════════════════════════════════════════════
-//  PLAY STORE APP (v2.0.38): Supporter Pack, back button, background pause
+//  SUPPORT (v2.0.50): the game is free, donations go through Ko-fi
 // ═══════════════════════════════════════════════════
-// The Supporter Pack is a one-time Google Play purchase (managed product SUPPORT_ID, set up in Play Console) that unlocks
-// the Golden Hour theme and Gilded Machines. Nothing in it touches gameplay. Google Play Billing runs through
-// cordova-plugin-purchase (window.CdvPurchase, ready after 'deviceready'). Ownership is kept in PREFS.supporter (device
-// pref) and confirmed from Google on every launch, so a reinstall gets it back. The web game never offers it.
-const SUPPORT_ID='supporter_pack';
-const billing={init:false,ready:false,price:'',err:'',busy:false};
-function supporter(){return !!PREFS.supporter;}
-function billingStore(){return STORE_BUILD&&window.CdvPurchase?window.CdvPurchase.store:null;}
-function updateGild(){GILD=supporter()&&PREFS.gild!==false;}
-function updateSupportUI(){
-  const b=document.getElementById('titleSupport'); if(b)b.style.display=STORE_BUILD?'':'none';
-  const s=document.getElementById('titleSupporter'); if(s)s.style.display=supporter()?'':'none';
-}
-function initBilling(){ // true once set up. CdvPurchase appears before its store does, so this waits for CP.store
-  const CP=window.CdvPurchase; if(billing.init)return true; if(!STORE_BUILD||!CP||!CP.store)return false; billing.init=true;
-  const {store,ProductType,Platform,LogLevel}=CP;
-  try{store.verbosity=LogLevel.WARNING;}catch(e){}
-  store.register([{id:SUPPORT_ID,type:ProductType.NON_CONSUMABLE,platform:Platform.GOOGLE_PLAY}]);
-  store.when()
-    .productUpdated(()=>refreshSupporter())
-    .approved(t=>t.finish()) // finishing acknowledges the purchase (Google refunds one left unacknowledged for 3 days)
-    .finished(()=>refreshSupporter())
-    .receiptUpdated(()=>refreshSupporter());
-  store.error(e=>{billing.err=(e&&e.message)||'Google Play is not available'; billing.busy=false; refreshSupportModal();});
-  store.initialize([Platform.GOOGLE_PLAY]).then(()=>{billing.ready=true;refreshSupporter();}).catch(()=>{});
-  return true;
-}
-function refreshSupporter(){
-  const st=billingStore(); if(!st)return;
-  const p=st.get(SUPPORT_ID); billing.price=p&&p.pricing&&p.pricing.price||billing.price;
-  if(st.owned(SUPPORT_ID)&&!supporter())grantSupporter(true);
-  refreshSupportModal();
-}
-function grantSupporter(fresh){
-  PREFS.supporter=true; savePrefs(); billing.busy=false;
-  if(fresh){PRESTIGE.theme='golden';savePrestige();}
-  updateGild(); applyTheme(); updateSupportUI();
-  if(fresh){sfx('research');toast('💛 Thank you for your support!','ok');}
-}
-function buySupporter(){
-  const st=billingStore(), p=st&&st.get(SUPPORT_ID), offer=p&&p.getOffer();
-  if(!offer){billing.err='The Supporter Pack is not available right now. Check your connection and try again.';refreshSupportModal();return;}
-  billing.err=''; billing.busy=true; refreshSupportModal();
-  st.order(offer).then(err=>{billing.busy=false; if(err&&err.code!==window.CdvPurchase.ErrorCode.PAYMENT_CANCELLED)billing.err=err.message||'The purchase did not go through'; refreshSupportModal();});
-}
-function restoreSupporter(){
-  const st=billingStore(); if(!st)return;
-  billing.err=''; billing.busy=true; refreshSupportModal();
-  st.restorePurchases().then(()=>{billing.busy=false; refreshSupporter(); if(!supporter())toast('No Supporter Pack found on this Google account','wrn');});
-}
-function setGild(on){setPref('gild',on);updateGild();openSupport();}
-function setSupporterTheme(on){PRESTIGE.theme=on?'golden':'default';savePrestige();applyTheme();openSupport();}
-function gildPreview(g){const old=GILD;GILD=g;const s=machineSpr('assembler',1,true);GILD=old;return sprURL('gild:'+g,s);}
+// The Play Store app and its Supporter Pack were dropped in v2.0.50: the game lives only on the website.
+const KOFI_URL='https://ko-fi.com/salvationbacon';
+const GAMES_URL='https://salvationbacon.github.io/';
 function openSupport(){
-  const own=supporter(), close=G&&!onTitle()?backToMenu:`<button class="btn btn-sm" onclick="closeModal()">CLOSE</button>`;
-  const prev=`<div style="display:flex;justify-content:center;gap:18px;margin:10px 0">
-      <div style="text-align:center"><img src="${gildPreview(false)}" style="width:64px;height:64px;image-rendering:pixelated" alt=""><div style="font-size:var(--f4);color:var(--text3)">STEEL</div></div>
-      <div style="text-align:center"><img src="${gildPreview(true)}" style="width:64px;height:64px;image-rendering:pixelated" alt=""><div style="font-size:var(--f4);color:var(--amber)">GILDED</div></div></div>`;
-  let html;
-  if(own){
-    const gold=PRESTIGE.theme==='golden', gild=PREFS.gild!==false;
-    html=`<div style="font-size:var(--f6);color:var(--text2);line-height:2.3;text-align:center">
-        <span style="color:var(--amber)">Thank you for supporting 8-Bit Industry!</span><br>It keeps the game free of ads and timers.</div>${prev}
-      <div style="display:flex;flex-direction:column;gap:6px">
-        <button class="mini-btn ${gold?'teal':''}" style="${gold?'':'color:var(--text2)'}" onclick="setSupporterTheme(${!gold})">GOLDEN HOUR THEME: ${gold?'ON':'OFF'}</button>
-        <button class="mini-btn ${gild?'teal':''}" style="${gild?'':'color:var(--text2)'}" onclick="setGild(${!gild})">GILDED MACHINES: ${gild?'ON':'OFF'}</button>
-      </div>`;
-  } else {
-    const st=billingStore(), ready=st&&billing.ready;
-    html=`<div style="font-size:var(--f6);color:var(--text2);line-height:2.3">
-        8-Bit Industry is made by one person. No ads, no energy timers, nothing to pay to skip.<br><br>
-        If you are enjoying it, the <span style="color:var(--amber)">Supporter Pack</span> is a one-time thank you. It unlocks:<br>
-        · <span style="color:var(--amber)">Golden Hour</span>: a gold and coral theme<br>
-        · <span style="color:var(--amber)">Gilded Machines</span>: every machine plated in gold<br>
-        <span style="color:var(--text3)">It changes nothing in the game itself.</span></div>${prev}
-      ${billing.err?`<div style="font-size:var(--f5);color:var(--red);line-height:2;margin-bottom:6px">${escHtml(billing.err)}</div>`:''}
-      ${!st?`<div style="font-size:var(--f5);color:var(--text3);line-height:2">Google Play is not available on this device.</div>`
-        :!ready?`<div style="font-size:var(--f5);color:var(--text3);line-height:2">Connecting to Google Play...</div>`
-        :`<div style="display:flex;flex-direction:column;gap:6px">
-            <button class="btn btn-teal btn-sm" ${billing.busy?'disabled':''} onclick="buySupporter()">${billing.busy?'WAITING FOR GOOGLE PLAY...':`BUY${billing.price?' · '+escHtml(billing.price):''}`}</button>
-            <button class="btn btn-sm" ${billing.busy?'disabled':''} onclick="restoreSupporter()">RESTORE PURCHASE</button></div>`}`;
-  }
-  showModal('💛 SUPPORTER PACK',`<div id="supportRoot">${html}</div>`,close);
-}
-function refreshSupportModal(){if(document.getElementById('supportRoot')&&!document.getElementById('mOverlay').classList.contains('hidden'))openSupport();}
-
-// ── Durable saves (v2.0.39). Android's WebView writes localStorage to disk lazily, so swiping the app away soon
-// after a save (or right after importing a backup) could lose everything written since. In the app every ebi_* write
-// is mirrored to Android's own storage (Capacitor Preferences: SharedPreferences, flushed when the app stops) along
-// with a sequence number in MIRROR_SEQ. At launch mirrorSync() compares the two: if the WebView copy is behind, every
-// ebi_* key is restored from the mirror and the page reloads once (noSave stops the old state being written back).
-const MIRROR_SEQ='ebi_seq';
-let mirrorOn=false, mirrorPending=[];
-const lsSet=Storage.prototype.setItem, lsDel=Storage.prototype.removeItem;
-function prefsPlugin(){return window.Capacitor?.Plugins?.Preferences||null;}
-function mirrorWrite(k,v){
-  const P=prefsPlugin(); if(!mirrorOn||!P||!k.startsWith('ebi_')||k===MIRROR_SEQ)return;
-  const n=String((parseInt(localStorage.getItem(MIRROR_SEQ))||0)+1); lsSet.call(localStorage,MIRROR_SEQ,n);
-  const pr=Promise.all([v===null?P.remove({key:k}):P.set({key:k,value:v}),P.set({key:MIRROR_SEQ,value:n})]).catch(()=>{});
-  mirrorPending.push(pr); pr.then(()=>{mirrorPending=mirrorPending.filter(x=>x!==pr);});
-}
-if(STORE_BUILD){
-  Storage.prototype.setItem=function(k,v){lsSet.call(this,k,v); if(this===window.localStorage)mirrorWrite(String(k),String(v));};
-  Storage.prototype.removeItem=function(k){lsDel.call(this,k); if(this===window.localStorage)mirrorWrite(String(k),null);};
-}
-function mirrorFlush(){return Promise.all(mirrorPending).catch(()=>{});}
-function reloadSafe(){mirrorFlush().then(()=>location.reload());} // a reload after a storage change waits for the mirror
-async function mirrorSync(){
-  const P=prefsPlugin(); if(!P)return;
-  try{
-    const N=parseInt((await P.get({key:MIRROR_SEQ})).value)||0, L=parseInt(localStorage.getItem(MIRROR_SEQ))||0;
-    const nk=((await P.keys()).keys||[]).filter(k=>k.startsWith('ebi_')&&k!==MIRROR_SEQ);
-    const lk=Object.keys(localStorage).filter(k=>k.startsWith('ebi_')&&k!==MIRROR_SEQ);
-    if(N>L&&!sessionStorage.getItem('ebi_restored')){ // the WebView lost writes: bring the mirror back
-      for(const k of lk)if(!nk.includes(k))lsDel.call(localStorage,k);
-      for(const k of nk){const {value}=await P.get({key:k}); if(value!==null&&value!==undefined)lsSet.call(localStorage,k,value);}
-      lsSet.call(localStorage,MIRROR_SEQ,String(N));
-      try{sessionStorage.setItem('ebi_restored','1');}catch(e){}
-      noSave=true; location.reload(); return;
-    }
-    if(L>N||!N){ // first launch with the mirror, or it missed writes: copy the WebView over
-      for(const k of nk)if(!lk.includes(k))await P.remove({key:k});
-      for(const k of lk)await P.set({key:k,value:localStorage.getItem(k)});
-      const n=String(Math.max(L,N)+1); lsSet.call(localStorage,MIRROR_SEQ,n); await P.set({key:MIRROR_SEQ,value:n});
-    }
-  }catch(e){appError(e);}
-  mirrorOn=true;
-}
-// Errors in the app show once per launch, so testers can screenshot them for the developer.
-let appErrShown=false;
-function appError(e){
-  const m=String(e&&(e.message||e.reason&&e.reason.message||e.reason)||e).slice(0,140);
-  try{console.error('8BI',e);}catch(x){}
-  if(appErrShown||!m||m==='undefined')return; appErrShown=true;
-  try{toast('⚠️ Error: '+m+' (please screenshot this for the developer)','bad');}catch(x){}
-}
-
-// Android back button: one step back (Esc); with nothing open in a game, the menu; on the title screen, leave the app.
-function androidBack(){
-  if(escapeStep())return;
-  if(G&&!onTitle()){openBigMenu();return;}
-  const App=window.Capacitor?.Plugins?.App; if(App)App.minimizeApp?App.minimizeApp():App.exitApp();
-}
-// The factory runs only while the game is open (not an idle game): in the background the app saves and stops the clock.
-let simPaused=false;
-function appHidden(){
-  musicStop();
-  if(G&&tickId){saveGame();clearInterval(tickId);tickId=null;simPaused=true;}
-}
-function appShown(){
-  try{if(_ac&&_ac.state!=='running')_ac.resume().catch(()=>{});}catch(e){}
-  if(simPaused){simPaused=false;if(G&&!onTitle())startTick();}
-  if(onTitle())titleMusic(); else if(G&&PREFS.music!==false&&_music&&!_music.running)musicStart();
-}
-function initNative(){ // every part guarded, so one failing never stops the others
-  document.body.classList.add('store');
-  window.addEventListener('error',e=>appError(e.error||e.message));
-  window.addEventListener('unhandledrejection',e=>appError(e.reason));
-  mirrorSync();
-  const App=window.Capacitor?.Plugins?.App;
-  try{if(App){App.addListener('backButton',androidBack);App.addListener('pause',appHidden);App.addListener('resume',appShown);}}catch(e){appError(e);}
-  // Billing: on deviceready, and meanwhile every half second for 20s, until the plugin's store exists (v2.0.40:
-  // calling it as soon as window.CdvPurchase appeared read an undefined store, threw, and billing never started)
-  let tries=0;
-  const bill=()=>{try{if(initBilling())return;}catch(e){appError(e);return;} if(++tries<40)setTimeout(bill,500);};
-  document.addEventListener('deviceready',()=>{try{initBilling();}catch(e){appError(e);}},false);
-  bill();
+  const close=G&&!onTitle()?backToMenu:`<button class="btn btn-sm" onclick="closeModal()">CLOSE</button>`;
+  showModal('💛 SUPPORT',`<div id="supportRoot" style="font-size:var(--f6);color:var(--text2);line-height:2.2;text-align:center">
+      8-Bit Industry is free and always will be, with no ads and nothing to buy.<br><br>
+      I designed it, and Claude, an AI, wrote the code. If you are enjoying it and want to say thanks, you can chip in on Ko-fi. It is never needed, and it helps me keep making more.
+      <a class="btn btn-teal" href="${KOFI_URL}" target="_blank" rel="noopener" style="display:block;margin:14px auto 8px;max-width:300px;text-decoration:none">SUPPORT ON KO-FI</a>
+      <a class="btn btn-sm" href="${GAMES_URL}" target="_blank" rel="noopener" style="display:block;margin:0 auto;max-width:300px;text-decoration:none">MORE GAMES</a>
+    </div>`,close);
 }
 
 // ═══════════════════════════════════════════════════
 //  BOOTSTRAP
 // ═══════════════════════════════════════════════════
 window.addEventListener('DOMContentLoaded',()=>{
-  updateGild(); applyTheme(); applyColourBlind(); updateSupportUI();
+  applyTheme(); applyColourBlind(); applyFestive(); setInterval(applyFestive,60000);
   const sd=document.getElementById('titleStardust'); if(sd&&PRESTIGE.total>0)sd.style.display='';
   document.querySelectorAll('[data-ui]').forEach(e=>{e.innerHTML=uiIcon(e.dataset.ui);});
   watchEmoji();
@@ -10998,11 +11080,10 @@ window.addEventListener('DOMContentLoaded',()=>{
   // Ask the browser not to evict our saves (granted automatically once installed on most browsers)
   try{navigator.storage?.persist?.().catch(()=>{});}catch(e){}
   document.addEventListener('contextmenu',e=>e.preventDefault());
-  if(STORE_BUILD){try{initNative();}catch(e){appError(e);}} // last, and guarded: icons and saves are already on screen
 });
 </script>
 <script>
-if(!STORE_BUILD&&('serviceWorker' in navigator)){ // the Play Store app has every file bundled
+if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('sw.js').catch(()=>{});
   });
