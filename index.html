@@ -10,7 +10,23 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>8-BIT INDUSTRY</title>
+<title>8-Bit Industry</title>
+<meta name="description" content="A free pixel-art factory game. Start with nothing, automate everything, and launch. Five worlds, from Ironfield to the Singularity.">
+<link rel="canonical" href="https://salvationbacon.github.io/8-Bit-Industry/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SalvationBacon Games">
+<meta property="og:title" content="8-Bit Industry">
+<meta property="og:description" content="A free pixel-art factory game. Start with nothing, automate everything, and launch. Five worlds, from Ironfield to the Singularity.">
+<meta property="og:url" content="https://salvationbacon.github.io/8-Bit-Industry/">
+<meta property="og:image" content="https://salvationbacon.github.io/8-Bit-Industry/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pixel-art factory in 8-Bit Industry, with miners, belts, furnaces and assemblers.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="8-Bit Industry">
+<meta name="twitter:description" content="A free pixel-art factory game. Start with nothing, automate everything, and launch. Five worlds, from Ironfield to the Singularity.">
+<meta name="twitter:image" content="https://salvationbacon.github.io/8-Bit-Industry/og.png">
+<script data-goatcounter="https://salvationbacon.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -10700,6 +10716,22 @@ function newGame(){
   startGame(true);
 }
 
+// One GoatCounter event when a game starts (new game, continue, or a loaded slot).
+// The script is async, so wait until count() exists.
+function countGameStart(){
+  try{
+    const ev={path:'8-bit-industry-start',title:'Game started',event:true,no_session:true};
+    let n=0;
+    const t=setInterval(()=>{
+      try{
+        if(window.goatcounter&&typeof window.goatcounter.count==='function'){
+          window.goatcounter.count(ev); clearInterval(t);
+        }else if(++n>40) clearInterval(t);
+      }catch(e){clearInterval(t);}
+    },250);
+  }catch(e){}
+}
+
 function startGame(isNew){
   stopTitleScene(); clearUndo(); moveState={active:false,machineId:null,origX:0,origY:0}; // a held machine belonged to the old game
   SING_REQS=singReqsFor(PRESTIGE.bangs); // this universe's Singularity (25% bigger per Big Bang)
@@ -10752,6 +10784,7 @@ function startGame(isNew){
       `<button class="btn btn-teal btn-sm" onclick="closeModal()">${zd.arrivalBtn}</button>`
     ),700);
   }
+  try{countGameStart();}catch(e){}
 }
 
 // ═══════════════════════════════════════════════════
